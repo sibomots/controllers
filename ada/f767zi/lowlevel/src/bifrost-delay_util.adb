@@ -27,8 +27,9 @@ package body Bifrost.Delay_Util is
    begin
       -- f722ze-tiny's "Us*5" constant was calibrated for HSI 16MHz, no
       -- PLL (HCLK=16MHz). This board runs HCLK=SYSCLK=200MHz (AHB_PRE=
-      -- DIV1 -- see System.BB.Parameters) once ../runtime-overrides/ is
-      -- installed -- 12.5x the old clock. The loop body's CPU-cycle
+      -- DIV1 -- see System.BB.Parameters and
+      -- ../../../../runtime/nucleo-f767zi/README.md) -- 12.5x the old
+      -- clock. The loop body's CPU-cycle
       -- count per iteration doesn't change with clock frequency, only
       -- how much wall-clock time each cycle takes -- so hitting the same
       -- wall-clock delay at 12.5x the frequency takes 12.5x the
@@ -36,14 +37,11 @@ package body Bifrost.Delay_Util is
       -- timing requirements are documented minimums; erring long is
       -- safe, erring short is not) to 63.
       --
-      -- This is a first-order estimate, not a measured one -- no
-      -- F767ZI was in hand to verify against at the time of this port
-      -- (see ../../../HARDWARE.md). Re-verify with a scope once real
-      -- hardware is available, same category of risk already flagged
-      -- for SysTick recalibration in ../../../KNOWN_ISSUES.md -- a
-      -- software NOP loop's actual cycles-per-iteration can shift with
-      -- cache/prefetch behavior at a different clock, not just scale
-      -- linearly in the ideal case assumed here.
+      -- This is a first-order estimate, not yet measured on hardware.
+      -- Verify with a scope: a software NOP loop's actual
+      -- cycles-per-iteration can shift with cache/prefetch behavior at
+      -- a different clock, not just scale linearly in the ideal case
+      -- assumed here.
       Delay_Cycles (Us * 63);
    end Delay_Us;
 

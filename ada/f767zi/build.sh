@@ -32,11 +32,10 @@ DESCRIPTION
     This is the native-Linux flavor. For Windows (git-sdk-64 flavor of
     Git-for-Windows bash), use buildw.sh instead.
 
-    Same one-time runtime-overrides/README.md step as buildw.sh's
-    DESCRIPTION covers -- NUCLEO-F767ZI's actual 8MHz HSE has to be
-    installed into whichever toolchain install actually builds this
-    (the Linux one, for this script) before Setup_Pll's clock bring-up
-    will be correct.
+    Before gprbuild, builds the project's own copy of the runtime in
+    rts/, with NUCLEO-F767ZI's 8MHz HSE clock setup compiled in -- see
+    ../../runtime/nucleo-f767zi/README.md. The installed toolchain is
+    not modified.
 
 OPTIONS
 
@@ -44,7 +43,8 @@ OPTIONS
 
     -v | --verbose       Verbose build output (gprbuild -v)
 
-    -c | --clean-only    Remove the build output directories and exit;
+    -c | --clean-only    Remove the build output directories, including
+                         the project's runtime build in rts/, and exit;
                          do not rebuild.
 
 DEPENDENCIES
@@ -103,7 +103,8 @@ rm -rf obj bin
 rm -f lowlevel/src/bifrost-net-config.ads lowlevel/src/bifrost_net_config.h
 
 if [ "$CleanOnly" = "yes" ]; then
-    echo "Clean-only requested; obj/, bin/, and the generated net config removed. Not rebuilding."
+    rm -rf rts
+    echo "Clean-only requested; obj/, bin/, rts/, and the generated net config removed. Not rebuilding."
     exit 0
 fi
 
@@ -122,6 +123,11 @@ if [ "$MissingTool" = "yes" ]; then
 fi
 
 mkdir -p obj bin
+
+## The project's own runtime: the stock light-tasking-stm32f769disco
+## with this board's clock setup compiled in. Incremental after the
+## first run. See ../../runtime/nucleo-f767zi/README.md.
+bash ../../runtime/nucleo-f767zi/build-rts.sh light-tasking-stm32f769disco rts
 
 ## Build-time network config -- see net.conf and gen_net_config.sh.
 ## Regenerated on every build; lowlevel/src/bifrost-net-config.ads and

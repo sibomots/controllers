@@ -154,40 +154,24 @@ per-peripheral-family lookup, not a universal constant.
 
 **3. Baud-rate generation — the worked "magic sand" example.**
 ```ada
-USART3_Periph.BRR := (DIV_Fraction => 1, DIV_Mantissa => 9, Reserved_16_31 => 0);
+USART3_Periph.BRR := (DIV_Fraction => 2, DIV_Mantissa => 27, Reserved_16_31 => 0);
 ```
-This is the one place this subsystem's real-hardware bring-up found
-something genuinely surprising. The clock tree's own status registers
-(`RCC_CR`, `RCC_CFGR`) report everything consistent with a 50MHz
-`PCLK1` (`PLLRDY=1`, `HSERDY=1`, `SW/SWS=PLL`, `HPRE=/1`, `PPRE1=/4`
-off a 200MHz `SYSCLK`) — but the clock actually reaching this
-peripheral measures at very close to **1/3** of that, confirmed two
-independent ways on real hardware (the UART only works at a terminal
-baud of 38400, not the 115200 a 50MHz-based `BRR` computation targets;
-and `Ada.Real_Time`, riding the same clock tree, ticked at 1/3 rate
-over a real, stopwatch-timed 30-second interval). The root cause of
-the 1/3 factor itself is still open (see `../../KNOWN_ISSUES.md` item
-4) — one plausible theory (`HSE_Bypass`, on the premise that an
-actively-driven crystal needs bypass mode) was tried and confirmed
-*not* to change the result at all. Rather than wait on a root cause,
-`BRR` is computed to target the **measured** ~16.667MHz effective
-clock directly:
+`USART3` sits on APB1, clocked by `PCLK1` = 50MHz (`HCLK`/4, `HCLK` =
+`SYSCLK` = 200MHz; the clock tree comes from the project's runtime
+build, see `../../runtime/nucleo-f767zi/README.md`). With 16x
+oversampling (`OVER8` = 0):
 
 ```
-USARTDIV  = 16_666_667 / 1_843_200             = 9.0422...
-Mantissa  = 9
-Fraction  = round(0.0422 * 16)                  = 1
-BRR       = (9 << 4) | 1                        = 145
+USARTDIV  = 50_000_000 / (16 * 115_200)         = 27.127...
+Mantissa  = 27
+Fraction  = round(0.127 * 16)                   = 2
+BRR       = (27 << 4) | 2                       = 434
 
-Actual baud produced = 16_666_667 / (16 * 9.0625) = 114_943 Hz
-                        (0.22% off the 115200 nominal target — within tolerance)
+Actual baud produced = 50_000_000 / (16 * 27.125) = 115_207 Hz
+                        (0.0064% off the 115200 nominal target)
 ```
 
-If the clock tree's own root cause is ever found and fixed upstream,
-this computation needs to go back to targeting the *true* 50MHz
-(`Mantissa=27, Fraction=2, BRR=434`) — the comment in `bifrost-uart.adb`
-explicitly warns against carrying the measured-clock value forward
-blindly if the upstream behavior ever changes. This is a good worked
+Confirmed on hardware: the console reads at 115200. This is a good worked
 example for a course/book precisely because it's small enough to
 redo by hand and shows the fractional baud-rate generator's actual
 arithmetic, not just the final register value.

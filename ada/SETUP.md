@@ -260,24 +260,10 @@ comprehends JTAG/SWD and GDB. Which tool depends on which project:
   physical board, same debugger, regardless of which language built
   the image being debugged.
 
-## One more one-time step, `f767zi` only
-
-`f722ze-tiny` and `samv71-tiny` are ready to build as soon as the steps
-above are done. `f767zi` needs one additional one-time step before its
-first build on a given machine: its runtime (`light-tasking-stm32f769disco`)
-ships calibrated for a different board's crystal, and a plain
-`gprbuild`/`buildw.sh` run cannot patch that on its own. From
-`f767zi/`:
-
-```
-$ make -f runtime-overrides/toolchain.mk
-```
-
-(Edit `GNAT_PREFIX` near the top of that file first if your toolchain
-isn't installed at the default path it assumes.) See
-[`f767zi/runtime-overrides/README.md`](f767zi/runtime-overrides/README.md)
-for what this actually does and why. Safe to re-run; only needs
-running once per machine unless that directory's contents change.
+`f767zi` needs no extra step: its build script builds the project's
+own copy of the runtime, with NUCLEO-F767ZI's clock setup compiled in,
+before `gprbuild` runs. See
+[`../runtime/nucleo-f767zi/README.md`](../runtime/nucleo-f767zi/README.md).
 
 With this done, you're set up. Move on to [`README.md`](README.md) for
 the actual build and debug workflow for whichever project you're

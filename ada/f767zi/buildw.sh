@@ -33,12 +33,10 @@ DESCRIPTION
     (direct archive downloads, not Alire) -- same toolchain as
     ../f722ze-tiny and ../samv71-tiny, see ../SETUP.md for setup.
 
-    One extra one-time step beyond ../SETUP.md, specific to this board:
-    see runtime-overrides/README.md -- NUCLEO-F767ZI's actual 8MHz HSE
-    has to be installed into the toolchain's own runtime before the
-    clock bring-up this runtime does automatically (Setup_Pll) will
-    compute the right PLL configuration. Skipping that step is not a
-    build error -- the board just comes up at the wrong clock, silently.
+    Before gprbuild, builds the project's own copy of the runtime in
+    rts/, with NUCLEO-F767ZI's 8MHz HSE clock setup compiled in -- see
+    ../../runtime/nucleo-f767zi/README.md. The installed toolchain is
+    not modified.
 
     Windows only (git-sdk-64 shell), same as the other two Ada ports'
     own buildw.sh. There is no Linux-native flavor of this script.
@@ -49,7 +47,8 @@ OPTIONS
 
     -v | --verbose       Verbose build output (gprbuild -v)
 
-    -c | --clean-only    Remove the build output directories and exit;
+    -c | --clean-only    Remove the build output directories, including
+                         the project's runtime build in rts/, and exit;
                          do not rebuild.
 
 DEPENDENCIES
@@ -113,7 +112,8 @@ rm -rf obj bin
 rm -f lowlevel/src/bifrost-net-config.ads lowlevel/src/bifrost_net_config.h
 
 if [ "$CleanOnly" = "yes" ]; then
-    echo "Clean-only requested; obj/, bin/, and the generated net config removed. Not rebuilding."
+    rm -rf rts
+    echo "Clean-only requested; obj/, bin/, rts/, and the generated net config removed. Not rebuilding."
     exit 0
 fi
 
@@ -132,6 +132,11 @@ if [ "$MissingTool" = "yes" ]; then
 fi
 
 mkdir -p obj bin
+
+## The project's own runtime: the stock light-tasking-stm32f769disco
+## with this board's clock setup compiled in. Incremental after the
+## first run. See ../../runtime/nucleo-f767zi/README.md.
+bash ../../runtime/nucleo-f767zi/build-rts.sh light-tasking-stm32f769disco rts
 
 ## Build-time network config -- see net.conf and gen_net_config.sh.
 ## Regenerated on every build; lowlevel/src/bifrost-net-config.ads and

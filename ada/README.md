@@ -395,33 +395,22 @@ rename from the C tree's naming.
 Running on real hardware: `Main` reaches `Bifrost.UART.Initialize`
 (confirmed by reading `USART3.CR1` directly over SWD, not by trusting
 any single tool), and the TinyMon welcome banner/prompt is confirmed
-printing over the console (now at 38400 baud -- see point 1 below, not
-the originally-computed 115200). LCD pin assignments are still carried
-forward unverified from `f722ze-tiny`'s board file (no physical display
-has been wired to this board yet).
+printing over the console at 115200 baud. LCD pin assignments are
+still carried forward unverified from `f722ze-tiny`'s board file (no
+physical display has been wired to this board yet).
 
-Getting to that point surfaced two real hardware/toolchain issues, one
-fixed, one still open:
+Getting to that point surfaced two real hardware/toolchain issues, both
+fixed:
 
-1. **Clock tree runs at ~1/3 of its configured target -- root cause
-   still unknown.** `RCC_CR`/`RCC_CFGR` report everything consistent
-   with the intended `PCLK1` = 50MHz (`HSERDY`/`PLLRDY` both set, `SW`/
-   `SWS` = PLL, correct prescalers), but the clock actually reaching
-   peripherals measures at very close to 1/3 of that -- confirmed two
-   independent ways on real hardware: UART needing a terminal at 38400
-   instead of the computed ~115200, and `Ada.Real_Time` ticking at 1/3
-   rate over a real, stopwatch-timed 30-second interval. A strong
-   candidate theory (`HSE_Bypass => True`, since this board's HSE is an
-   actively-driven ST-LINK MCO signal, not a passive crystal) was tried
-   and **disproven** by a real-hardware retest -- rebuilt with the fix
-   in, reflashed, still 38400. That change is left in place (harmless,
-   just not the fix) -- see `runtime-overrides/README.md` for the full
-   account. The actual, current workaround is at the symptom, not the
-   cause: `Bifrost.UART`'s `BRR` is set to target the *measured*
-   ~16.667MHz effective clock directly, documented as a patch, not a
-   fix, in that file's own comment. If the real root cause is ever
-   found, the BRR value needs to go back to targeting the true 50MHz,
-   and any `Ada.Real_Time`-driven timing should be re-checked too.
+1. **The stock runtime's clock setup is for a different board.**
+   `light-tasking-stm32f769disco` is written for the
+   STM32F769-Discovery board's 25MHz crystal; this board's HSE is the
+   ST-LINK's 8MHz MCO output. Built unmodified, `Setup_Pll` programs
+   PLLM = 25 and the chip runs at 64MHz instead of 200MHz. The build
+   now compiles this board's clock setup into the project's own copy
+   of the runtime -- see `../runtime/nucleo-f767zi/README.md`.
+   Confirmed on hardware: `RCC_PLLCFGR` reads M = 8, N = 400, P = /2,
+   and the UART runs at 115200 with `BRR` = 434.
 2. **gdb's `load` can silently not write anything to flash.** If the
    `arm-eabi-gdb` bundled with the GNAT-FSF archive gets picked up ahead
    of the official ARM GNU Toolchain's `arm-none-eabi-gdb` (a PATH-order
@@ -441,18 +430,9 @@ fixed, one still open:
 ## Target Hardware
 
 NUCLEO-F767ZI (STMicroelectronics STM32F767ZI, Cortex-M7 with
-double-precision FPU). Before building this tree for the first time on
-a given machine, one extra one-time toolchain step is required beyond
-`../SETUP.md`: run `make -f runtime-overrides/toolchain.mk` once to
-patch the installed `light-tasking-stm32f769disco` runtime with this
-board's actual clock constants (8MHz HSE, not the 25MHz the stock
-profile assumes -- calibrated instead for the unrelated
-STM32F769-Discovery board) and the `HSE_Bypass` setting. See
-`runtime-overrides/README.md` for the full explanation, including why
-a plain `gprbuild`/`buildw.sh` run cannot apply this on its own.
-Skipping this step is not a build-time error -- the board comes up and
-even reports its PLL as locked successfully, just at the wrong clock,
-silently.
+double-precision FPU). HSE is the ST-LINK's 8MHz MCO output; the build
+compiles that clock setup into the project's own copy of the runtime
+(see `../runtime/nucleo-f767zi/README.md`).
 
 ## Architecture
 
@@ -480,18 +460,17 @@ plays for its board.
 
 ## Build
 
-Toolchain prerequisites: see `../SETUP.md`, plus the one-time
-`make -f runtime-overrides/toolchain.mk` step above (once per machine,
-before the first build of this tree).
+Toolchain prerequisites: see `../SETUP.md`.
 
 ```
 $ cd f767zi
 $ bash buildw.sh
 ```
 
-(`build.sh` for native Linux.) Invokes `gprbuild` against `bifrost.gpr`,
-cross-compiling for `arm-eabi` with the `light-tasking-stm32f769disco`
-runtime, producing `bin/bifrost.elf`.
+(`build.sh` for native Linux.) Builds the project's own copy of the
+`light-tasking-stm32f769disco` runtime in `rts/` (incremental after the
+first run), then invokes `gprbuild` against `bifrost.gpr`,
+cross-compiling for `arm-eabi`, producing `bin/bifrost.elf`.
 
 ## Debugging
 

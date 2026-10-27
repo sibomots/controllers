@@ -429,13 +429,11 @@ is in with `Interfaces.SAM.*`. Neither `Bifrost.UART` nor `Bifrost.LCD`
 hand-roll raw register addresses here; `lowlevel/src/bifrost-board.ads`
 holds only pin mnemonics, same role `samv71_tiny-board.ads` plays.
 
-Not yet run on real hardware -- see `../f767zi/runtime-overrides/
-README.md` for the one concrete, real consequence of that: the
-installed `light-tasking-stm32f769disco` profile's own board-clock
-constants are calibrated for the unrelated STM32F769-Discovery board's
-25MHz crystal, not NUCLEO-F767ZI's actual 8MHz HSE -- caught by reading
-the runtime's own `Setup_Pll` source rather than assumed, and fixed via
-that runtime's documented `gnat_user/` override mechanism.
+The installed `light-tasking-stm32f769disco` profile's board-clock
+constants are written for the STM32F769-Discovery board's 25MHz
+crystal, not NUCLEO-F767ZI's 8MHz HSE. The build compiles this board's
+clock setup into the project's own copy of the runtime -- see
+`../runtime/nucleo-f767zi/README.md`.
 
 **A third difference, found only once real hardware bring-up started:
 porting a real network stack onto this bare-metal Ravenscar runtime

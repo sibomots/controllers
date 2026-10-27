@@ -122,20 +122,11 @@ extern uint32_t HAL_GetTick(void);
  * system_stm32f7xx.c's SystemInit()/SystemCoreClockUpdate(), neither
  * of which this project calls (the Ada runtime's own start-rom.S +
  * Setup_Pll already brought up clocks -- see Decision 3 in the
- * feature's own design notes). Set here to the *measured* effective
- * clock, not the configured/theoretical one: this board's clock tree
- * has a real, still-unexplained ~1/3 undershoot (confirmed two
- * independent ways on real hardware -- see ../../../KNOWN_ISSUES.md
- * item 4), the same reason ../../lowlevel/src/bifrost-uart.adb's BRR
- * targets ~16.667MHz instead of the theoretical 50MHz PCLK1. HCLK's
- * own theoretical target is 200MHz; divided by the same measured
- * factor of 3, that's ~66.67MHz. MDIO is a slow management bus (a few
- * MHz max) with a generous tolerance, so an imprecise HCLK estimate
- * here is not a data-path risk the way it would be for something
- * timing-critical -- but if the real root cause of the 1/3 undershoot
- * is ever found and fixed upstream, this needs revisiting right
- * alongside the BRR value it's named after. */
-uint32_t SystemCoreClock = 66666667U;
+ * feature's own design notes). Set here to HCLK = SYSCLK = 200MHz, the
+ * clock tree the project's runtime build sets up (see
+ * ../../../../runtime/nucleo-f767zi/README.md). HAL_ETH uses it only to
+ * pick the MDIO clock divider. */
+uint32_t SystemCoreClock = 200000000U;
 
 /* This runtime links with -nolibc (confirmed directly: no newlib, no
  * rand()) -- lwIP's cc.h LWIP_RAND() macro needs *some* rand()

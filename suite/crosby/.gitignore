@@ -1,0 +1,8 @@
+obj/
+**/obj/
+bin/
+**/bin/
+
+# The project's own runtime build -- see
+# ../../runtime/nucleo-f767zi/README.md.
+rts/

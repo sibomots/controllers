@@ -101,16 +101,15 @@ The tasking phase lives in its own tree instead, `ada/f767zi/`: real
 Ravenscar tasking (Main/`LCD_Sink`/`UART_Sink`, protected-object UART,
 no hand-written startup -- the runtime supplies it), now running on
 actual F767ZI hardware -- UART/TinyMon console confirmed over SWD, LCD
-not yet wired (no physical display on hand). Getting it running
-surfaced two real issues: the installed `light-tasking-stm32f769disco`
-profile's own clock constants are calibrated for the unrelated
-STM32F769-Discovery board's 25MHz crystal, not this board's actual
-8MHz HSE (fixed via a `gnat_user` override); and the board's actual
-clock, once running, measures at ~1/3 of its configured target for
-reasons still not understood (a disproven `HSE_Bypass` theory and the
-current symptom-level UART `BRR` workaround are both documented in
-`ada/f767zi/runtime-overrides/README.md` and
-[`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)). See
+not yet wired (no physical display on hand). The installed
+`light-tasking-stm32f769disco` profile's clock setup is written for the
+STM32F769-Discovery board's 25MHz crystal, not this board's 8MHz HSE
+(the ST-LINK's MCO output), so `ada/f767zi` builds its own copy of the
+runtime with this board's clock setup compiled in: 200MHz SYSCLK,
+50MHz PCLK1, confirmed on hardware by register read-back and the UART
+at 115200 baud. See
+[`runtime/nucleo-f767zi/README.md`](runtime/nucleo-f767zi/README.md)
+and
 [`ada/README.md`](ada/README.md#f767zi-nucleo-f767zi) for the full
 account.
 

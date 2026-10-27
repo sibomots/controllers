@@ -114,26 +114,7 @@ or the wrong, older `gprbuild` can get picked up silently.
 
 ---
 
-## 4. Extra one-time step: `ada/f767zi` only
-
-Skip this unless you're building `ada/f767zi`.
-
-From `ada/f767zi/`:
-```
-$ make -f runtime-overrides/toolchain.mk
-```
-
-If it errors out looking for a path, open `runtime-overrides/toolchain.mk`
-and edit the `GNAT_PREFIX` line near the top to match wherever you
-extracted the Ada toolchain in step 3 above, then re-run.
-
-This only needs to be done once per machine. Everything after this
-builds with the normal `bash buildw.sh` (or `build.sh`) command, same
-as every other project in this repo.
-
----
-
-## 5. Debug tool
+## 4. Debug tool
 
 Pick based on which board(s) you're using -- both tools can be
 installed side by side if you need both.
@@ -169,7 +150,7 @@ installed side by side if you need both.
 
 ---
 
-## 6. Verify everything
+## 5. Verify everything
 
 From whichever project directory you set up, run its build script and
 confirm it produces an `.elf` with no errors:

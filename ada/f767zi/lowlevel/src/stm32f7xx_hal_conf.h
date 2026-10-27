@@ -16,7 +16,7 @@
  * NOT enabled: this project never calls HAL_Init()/SystemClock_Config()
  * (the Ada runtime's own start-rom.S + Setup_Pll already brought up
  * clocks before any application code runs -- see
- * ../../runtime-overrides/README.md), and STM32F7 Ethernet uses its
+ * ../../../../runtime/nucleo-f767zi/README.md), and STM32F7 Ethernet uses its
  * own built-in DMA engine (ETH_DMA* registers), not the chip's
  * general-purpose DMA1/DMA2 peripheral, so HAL_DMA is not needed
  * either -- confirmed directly: vendor/hal_f7/Src/stm32f7xx_hal_eth.c
@@ -42,8 +42,9 @@ extern "C" {
 #define HAL_FLASH_MODULE_ENABLED
 
 /* HSE_VALUE: this board's actual 8MHz HSE (ST-LINK MCO), matching
- * ../../runtime-overrides/gnat_user/s-bbbopa.ads's own corrected
- * constant and ST's own stock conf header for this exact board
+ * the HSE_Clock_Frequency the project's runtime build sets (see
+ * ../../../../runtime/nucleo-f767zi/README.md) and ST's own stock
+ * conf header for this exact board
  * (Projects/STM32F767ZI-Nucleo/.../Inc/stm32f7xx_hal_conf.h in
  * STM32CubeF7) -- not a guess, cross-confirmed. */
 #if !defined(HSE_VALUE)

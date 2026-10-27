@@ -36,15 +36,12 @@ package body Bifrost.Net.Eth is
    --
    -- vendor/hal_f7/Src/stm32f7xx_hal.c (which would normally define
    -- these, backed by its own SysTick interrupt) is deliberately NOT
-   -- compiled at all -- see bifrost.gpr's own comment on why, and
-   -- ../../HARDWARE.md for the still-open ~1/3 clock-tree undershoot
-   -- this board's Ada port has already found and worked around
-   -- elsewhere (Bifrost.UART's BRR). Letting HAL own a second,
-   -- independent SysTick-driven millisecond counter would mean two
-   -- competing, potentially-disagreeing time authorities in one
-   -- program -- the same single-owner discipline this project already
-   -- applies to hardware resources (e.g. Bifrost.LCD_Sink being the
-   -- LCD's sole owner) applies here to *time* instead.
+   -- compiled at all -- see bifrost.gpr's own comment on why. Letting
+   -- HAL own a second, independent SysTick-driven millisecond counter
+   -- would mean two competing, potentially-disagreeing time authorities
+   -- in one program -- the same single-owner discipline this project
+   -- already applies to hardware resources (e.g. Bifrost.LCD_Sink being
+   -- the LCD's sole owner) applies here to *time* instead.
    -- ------------------------------------------------------------------
 
    Boot_Time : constant Time := Clock;

@@ -72,21 +72,18 @@ electrical interfaces:
   frame data, 2 bits at a time, clocked by `REF_CLK` (50 MHz) — and
   critically, **the PHY generates this clock, not the MCU**: `REF_CLK`
   is an *input* to the STM32 on PA1, sourced from the LAN8742A's own
-  crystal. This board's still-open, separately-documented ~1/3
-  clock-tree undershoot (`../../KNOWN_ISSUES.md` item 4, affecting the
-  STM32's own HSE/PLL-derived clocks) therefore cannot corrupt RMII
-  bit timing directly — RMII's bit clock never passes through the
-  STM32's own flawed PLL at all.
+  crystal. RMII bit timing is therefore independent of the STM32's own
+  HSE/PLL-derived clocks — RMII's bit clock never passes through the
+  STM32's PLL at all.
 - **MDIO** (a 2-wire serial management bus, `MDIO`/`MDC` on PA2/PC1)
   is slow, register-level control-plane traffic: link status, speed,
-  duplex, autonegotiation state, PHY reset. This *is* indirectly
-  affected by the clock-tree issue, since `HAL_ETH_SetMDIOClockRange`
-  picks its divider from `HAL_RCC_GetHCLKFreq()`, which this project
-  deliberately hardcodes to the *measured* (not theoretical) HCLK
-  (`SystemCoreClock = 66666667U` in `ethernetif.c`) for exactly this
-  reason — but MDIO's tolerance is wide enough that an imprecise
-  estimate here is a non-issue, unlike it would be for RMII's own bit
-  timing.
+  duplex, autonegotiation state, PHY reset. MDIO *does* depend on the
+  STM32's clock tree: `HAL_ETH_SetMDIOClockRange` picks its `MDC`
+  divider from `HAL_RCC_GetHCLKFreq()`, which returns
+  `SystemCoreClock`. This project never calls the HAL's own clock code,
+  so `ethernetif.c` sets `SystemCoreClock = 200000000U` directly, the
+  HCLK the project's runtime build sets up (see
+  `../../runtime/nucleo-f767zi/README.md`).
 
 The full RMII pin table (9 pins across GPIOA/B/C/G, all `AF11`,
 confirmed three independent ways against UM1974, the project's own
@@ -145,6 +142,52 @@ the vendored HAL/lwIP/PHY-driver C code asks "what time is it" or
 "wait N milliseconds" (PHY register read/write pacing in
 `vendor/lan8742`, lwIP's own `sys_now()`) answers through this single
 Ada-owned clock, never a second, independently-drifting one.
+
+### Bench setup: the Windows host
+
+The board talks to one host over a direct cable: a USB-Ethernet
+adapter on the laptop, plugged straight into the board's RJ45. The
+addresses come from `net.conf`:
+
+| | IP | Port | MAC |
+|---|---|---|---|
+| Board | `OUR_IP` = 192.168.10.100 | `OUR_PORT` = 5005 (source) | `OUR_MAC` = 02:00:00:00:00:01 |
+| Host | `DEST_IP` = 192.168.10.8 | `DEST_PORT` = 6000 (listen) | the adapter's own |
+
+Netmask /24, no gateway, no DHCP. The host adapter needs a matching
+static address. In an Administrator PowerShell:
+
+```
+# Find the USB adapter's name (often "Ethernet 2").
+Get-NetAdapter
+
+# Static address on that adapter, no gateway.
+New-NetIPAddress -InterfaceAlias "Ethernet 2" -IPAddress 192.168.10.8 -PrefixLength 24
+
+# Let the telemetry through Windows Firewall.
+New-NetFirewallRule -DisplayName "bifrost telemetry" -Direction Inbound `
+  -Protocol UDP -LocalPort 6000 -Action Allow
+```
+
+The same address with `netsh`, from an Administrator `cmd`:
+
+```
+netsh interface ipv4 set address name="Ethernet 2" static 192.168.10.8 255.255.255.0
+```
+
+To undo: `Remove-NetIPAddress -InterfaceAlias "Ethernet 2" -IPAddress
+192.168.10.8`, and `Remove-NetFirewallRule -DisplayName "bifrost
+telemetry"`. If `DEST_IP` or `DEST_PORT` in `net.conf` changes, change
+the host address or firewall port to match and rebuild.
+
+To check it:
+
+- `ping 192.168.10.100` — lwIP answers ICMP echo (`LWIP_ICMP 1`), so
+  this confirms the cable, the link and ARP.
+- A UDP listener on port 6000 shows one frame per second, with `Seq`
+  counting up and `Uptime` stepping 1000 ms. In Wireshark, capture on
+  the USB adapter with the filter `udp.port == 6000`; Wireshark sees
+  the frames even when the firewall would drop them.
 
 ---
 

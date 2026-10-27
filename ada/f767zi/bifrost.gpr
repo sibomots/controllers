@@ -25,20 +25,22 @@
 -- this tree targets exactly one board, so there is no second board's
 -- directory to structurally exclude.
 --
--- Selecting "light-tasking-stm32f769disco" below pulls in, via that
--- runtime's own runtime.xml, *required* compiler switches (-mcpu/-mfpu/
+-- The runtime below is the project's own build of the stock
+-- "light-tasking-stm32f769disco", with this board's clock setup (8 MHz
+-- HSE) compiled in. build.sh / buildw.sh create it in rts/ with
+-- ../../runtime/nucleo-f767zi/build-rts.sh before gprbuild runs; see
+-- that directory's README.md. It pulls in, via the runtime's own
+-- runtime.xml, *required* compiler switches (-mcpu/-mfpu/
 -- -mfloat-abi) and *required* linker switches (runtime adalib path, and
 -- -T pointing at the runtime's own bundled linker script) unconditionally
 -- -- none of that is specified here, same as samv71_tiny.gpr's own
 -- Compiler/Linker packages. See ../../HARDWARE.md for why this profile
--- (built for the STM32F769NI) is the right fit for F767ZI's STM32F767ZI,
--- and runtime-overrides/README.md for the one-time toolchain step this
--- board's actual 8MHz HSE requires before the runtime's own clock
--- bring-up (Setup_Pll) will compute the right PLL configuration.
+-- (built for the STM32F769NI) is the right fit for F767ZI's STM32F767ZI.
 project Bifrost is
 
    for Target use "arm-eabi";
-   for Runtime ("Ada") use "light-tasking-stm32f769disco";
+   for Runtime ("Ada") use
+     Project'Project_Dir & "rts/light-tasking-stm32f769disco";
 
    -- "C" added for the network telemetry feature -- vendored HAL_ETH/
    -- CMSIS/lwIP C sources live under vendor/, plus a hand-written
