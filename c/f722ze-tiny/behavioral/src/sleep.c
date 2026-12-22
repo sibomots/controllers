@@ -9,10 +9,7 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#include <stdint.h>
 #include "delay.h"
+#include <stdint.h>
 
-void sleep(uint32_t ms)
-{
-    delay_ms(ms);
-}
+void sleep(uint32_t ms) { delay_ms(ms); }

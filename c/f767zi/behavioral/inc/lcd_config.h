@@ -9,10 +9,10 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_LCD_CONFIG_H__
-#define __BIFROST_LCD_CONFIG_H__
+#ifndef BIFROST_LCD_CONFIG_H
+#define BIFROST_LCD_CONFIG_H
 
 #define LCD_MAX_COL (8U)
 #define LCD_MAX_NUM (99999999U)
 
-#endif
+#endif // BIFROST_LCD_CONFIG_H

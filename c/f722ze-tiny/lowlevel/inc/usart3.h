@@ -9,8 +9,8 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_USART3_H__
-#define __BIFROST_USART3_H__
+#ifndef BIFROST_USART3_H
+#define BIFROST_USART3_H
 
 // USART3 driver, interrupt-driven in both directions -- the C
 // counterpart to the Ada port's Bifrost.UART. USART3 on PD8 (TX) / PD9
@@ -25,12 +25,12 @@
 
 void usart3_init(void);
 void usart3_put(char c);
-void usart3_put_line(const char *s);
+void usart3_put_line(const char* s);
 
 // Non-blocking: returns 1 and writes *out if a byte was waiting,
 // returns 0 otherwise. Deliberately not a blocking get -- main's loop
 // must keep updating the LCD every iteration, so console input has to
 // be checked without ever stalling that loop.
-int usart3_try_get(char *out);
+int usart3_try_get(char* out);
 
-#endif
+#endif // BIFROST_USART3_H

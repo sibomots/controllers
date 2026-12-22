@@ -1,9 +1,8 @@
-#include "driver_init.h"
 #include "chip_init.h"
+#include "driver_init.h"
 #include "pio.h"
-#include "wdt.h"
 #include "tc0.h"
-
+#include "wdt.h"
 
 void system_init(void)
 {

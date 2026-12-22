@@ -9,10 +9,11 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_SLEEP_H__
-#define __BIFROST_SLEEP_H__
+#ifndef BIFROST_SLEEP_H
+#define BIFROST_SLEEP_H
+
+#include <stdint.h>
 
 void sleep(uint32_t ms);
 
-#endif
-
+#endif // BIFROST_SLEEP_H

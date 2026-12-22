@@ -1,5 +1,5 @@
-#ifndef __CONTROLLER_RTPACKET_H__
-#define __CONTROLLER_RTPACKET_H__
+#ifndef CONTROLLER_RTPACKET_H
+#define CONTROLLER_RTPACKET_H
 
 #include <stdint.h>
 #include <string.h>
@@ -49,4 +49,4 @@ typedef struct __attribute__((packed, aligned(1))) _rtmessage
     RTHeader_t rthdr;
     RTPayHeader_t rtpayload_preamble;
 } RTMessage_t;
-#endif
+#endif // CONTROLLER_RTPACKET_H

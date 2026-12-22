@@ -1,6 +1,6 @@
-#ifndef __WDT_H__
-#define __WDT_H__
+#ifndef WDT_H
+#define WDT_H
 
 void wdt_disable(void);
 
-#endif
+#endif // WDT_H

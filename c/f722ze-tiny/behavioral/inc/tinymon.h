@@ -9,8 +9,8 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_TINYMON_H__
-#define __BIFROST_TINYMON_H__
+#ifndef BIFROST_TINYMON_H
+#define BIFROST_TINYMON_H
 
 #include <stdint.h>
 
@@ -49,4 +49,4 @@ void tinymon_poll(void);
 // answer current.
 void tinymon_set_counter(uint32_t value);
 
-#endif
+#endif // BIFROST_TINYMON_H

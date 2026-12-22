@@ -1,10 +1,9 @@
-#ifndef CRC_H__
-#define CRC_H__
+#ifndef CRC_H
+#define CRC_H
 
 #include <stdint.h>
 
-extern uint32_t Crc32(uint32_t const initialCrc,
-                      uint8_t const  bytes[],
+extern uint32_t Crc32(uint32_t const initialCrc, uint8_t const bytes[],
                       uint32_t const len);
 
-#endif
+#endif // CRC_H

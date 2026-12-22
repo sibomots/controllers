@@ -1,6 +1,6 @@
-#ifndef __TC0_H__
-#define __TC0_H__
+#ifndef TC0_H
+#define TC0_H
 
 void tc0_channel0_init(void);
 
-#endif
+#endif // TC0_H

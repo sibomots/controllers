@@ -1,5 +1,5 @@
-#ifndef __BOARD_H__
-#define __BOARD_H__
+#ifndef BOARD_H
+#define BOARD_H
 
 #include <stdint.h>
 
@@ -26,4 +26,4 @@
 #define LED1 GPIO(GPIO_PORTC, 9)
 #define GPIO1_HB GPIO(GPIO_PORTB, 3)
 
-#endif
+#endif // BOARD_H

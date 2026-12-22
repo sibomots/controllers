@@ -1,5 +1,5 @@
-#ifndef __CONTROLLER_CMD_HANDLER_H__
-#define __CONTROLLER_CMD_HANDLER_H__
+#ifndef CONTROLLER_CMD_HANDLER_H
+#define CONTROLLER_CMD_HANDLER_H
 
 #include <rtpacket.h>
 #include <stddef.h>
@@ -36,15 +36,18 @@ typedef enum command_id
     CMDC
 } CommandID_t;
 
-uint8_t get_next_token(uint8_t *const tok, const uint8_t **const str);
-uint8_t my_strcmp(const char *str1, const char *str2);
-uint16_t get_command_id(const uint8_t *token);
+uint8_t get_next_token(uint8_t* const tok, const uint8_t** const str);
+uint8_t my_strcmp(const char* str1, const char* str2);
+uint16_t get_command_id(const uint8_t* token);
 uint8_t verify_command_id(const uint16_t command_id);
-uint8_t verify_cmda(const uint32_t *const args, const uint8_t num_args);
-uint8_t verify_cmdb(const uint32_t *const args, const uint8_t num_args);
-uint8_t verify_cmdc(const uint32_t *const args, const uint8_t num_args);
-uint32_t ascii_to_uint32(const uint8_t *const ascii_str, const uint8_t arg_length);
-uint8_t create_arg_arr(uint32_t *const arg_arr, const uint8_t *pbuff);
-uint8_t handle_command(const uint8_t *const pbuffer, ParseState_t *const cmd_state, uint8_t *const pcmd_packet);
+uint8_t verify_cmda(const uint32_t* const args, const uint8_t num_args);
+uint8_t verify_cmdb(const uint32_t* const args, const uint8_t num_args);
+uint8_t verify_cmdc(const uint32_t* const args, const uint8_t num_args);
+uint32_t ascii_to_uint32(const uint8_t* const ascii_str,
+                         const uint8_t arg_length);
+uint8_t create_arg_arr(uint32_t* const arg_arr, const uint8_t* pbuff);
+uint8_t handle_command(const uint8_t* const pbuffer,
+                       ParseState_t* const cmd_state,
+                       uint8_t* const pcmd_packet);
 
-#endif
+#endif // CONTROLLER_CMD_HANDLER_H

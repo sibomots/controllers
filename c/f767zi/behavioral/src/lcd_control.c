@@ -9,10 +9,9 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#include <stdint.h>
 #include "delay.h"
 #include "lcd_NHD_0108HZ.h"
-
+#include <stdint.h>
 
 void lcd_clear(void)
 {
@@ -28,20 +27,17 @@ void lcd_home(void)
 void lcd_set_cursor(uint8_t col)
 {
     col &= 0x07;
-    // clamp to 7 
+    // clamp to 7
 
-	// Set DDRAM address
+    // Set DDRAM address
     lcd_write_cmd(0x80 | col);
 }
 
-void lcd_write_char(char c)
-{
-    lcd_write_data((uint8_t)c);
-}
+void lcd_write_char(char c) { lcd_write_data((uint8_t)c); }
 
-void lcd_write_string(const char *s)
+void lcd_write_string(const char* s)
 {
-    while (*s)
+    while ( *s )
     {
         lcd_write_char(*s++);
     }

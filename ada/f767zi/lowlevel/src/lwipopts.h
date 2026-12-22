@@ -8,7 +8,8 @@
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted under the terms of the BSD 3-Clause license.
  * See the LICENSE file for the full text.
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Project-specific lwIP config for vendor/lwip. Deliberately minimal
  * for a one-way periodic UDP unicast sender: no TCP, no DHCP, no
@@ -16,8 +17,8 @@
  * existing no-OS-abstraction style -- see
  * ../../behavioral/src/bifrost-telemetry.ads). Based on ST's own
  * reference LwIP_UDP_Echo_Server example's lwipopts.h, trimmed. */
-#ifndef __LWIPOPTS_H__
-#define __LWIPOPTS_H__
+#ifndef LWIPOPTS_H
+#define LWIPOPTS_H
 
 /* NO_SYS==1: no RTOS -- this project's Ravenscar Telemetry_Sink task
  * drives lwIP's polling loop (ethernetif_input + sys_check_timeouts)
@@ -90,4 +91,4 @@
 #define LWIP_NETCONN 0
 #define LWIP_SOCKET 0
 
-#endif /* __LWIPOPTS_H__ */
+#endif // LWIPOPTS_H

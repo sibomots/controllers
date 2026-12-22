@@ -9,12 +9,13 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_DELAY_H__
-#define __BIFROST_DELAY_H__
+#ifndef BIFROST_DELAY_H
+#define BIFROST_DELAY_H
+
+#include <stdint.h>
 
 void delay(volatile uint32_t count);
 void delay_us(volatile uint32_t us);
 void delay_ms(volatile uint32_t ms);
 
-#endif
-
+#endif // BIFROST_DELAY_H

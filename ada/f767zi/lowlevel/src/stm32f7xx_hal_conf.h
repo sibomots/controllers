@@ -8,7 +8,8 @@
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted under the terms of the BSD 3-Clause license.
  * See the LICENSE file for the full text.
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Project-specific HAL config for vendored vendor/hal_f7. Deliberately
  * minimal -- only the modules this project's Ethernet/lwIP glue
@@ -25,7 +26,8 @@
 #define __STM32F7xx_HAL_CONF_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #define HAL_MODULE_ENABLED

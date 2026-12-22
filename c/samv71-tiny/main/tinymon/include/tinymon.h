@@ -1,13 +1,13 @@
-#ifndef __TINYMON_H__
-#define __TINYMON_H__
+#ifndef TINYMON_H
+#define TINYMON_H
 
 #include <atmel_start.h>
-#include <samv71q21b.h>
-#include <pmc.h>
 #include <pio.h>
+#include <pmc.h>
+#include <samv71q21b.h>
 
-#include <rtpacket.h>
 #include <cmd_handler.h>
+#include <rtpacket.h>
 
 #define TM_BUF_SIZ (256U)
 #define TM_ARGS_SIZ (16U)
@@ -26,10 +26,9 @@
 #define MEMSIZE (1024U)
 #define ADRR_STR_SIZE (10U)
 
-
 extern void process_user_input();
 extern void setup_console();
 extern void print_user_messages();
 extern void build_user_messages();
-extern void Print(const uint8_t *pdata, const int len);
-#endif
+extern void Print(const uint8_t* pdata, const int len);
+#endif // TINYMON_H

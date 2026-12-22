@@ -1,6 +1,6 @@
-#ifndef __CHIP_INIT_H__
-#define __CHIP_INIT_H__
+#ifndef CHIP_INIT_H
+#define CHIP_INIT_H
 
 void init_mcu(void);
 
-#endif
+#endif // CHIP_INIT_H

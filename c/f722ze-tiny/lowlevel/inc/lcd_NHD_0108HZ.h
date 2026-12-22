@@ -9,8 +9,8 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_LCD_NHD_0108HZ_H__
-#define __BIFROST_LCD_NHD_0108HZ_H__
+#ifndef BIFROST_LCD_NHD_0108HZ_H
+#define BIFROST_LCD_NHD_0108HZ_H
 
 #include <stdint.h>
 
@@ -22,4 +22,4 @@ void lcd_write_byte(uint8_t value, uint8_t is_data);
 void lcd_write_cmd(uint8_t cmd);
 void lcd_write_data(uint8_t data);
 
-#endif
+#endif // BIFROST_LCD_NHD_0108HZ_H

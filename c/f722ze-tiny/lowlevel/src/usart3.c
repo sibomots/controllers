@@ -9,9 +9,9 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#include <stdint.h>
-#include "gpio.h"
 #include "usart3.h"
+#include "gpio.h"
+#include <stdint.h>
 
 #define TX_RING_SIZE 128U
 #define RX_RING_SIZE 16U
@@ -69,7 +69,8 @@ void usart3_init(void)
 void usart3_put(char c)
 {
     uint8_t next = (uint8_t)((tx_head + 1) % TX_RING_SIZE);
-    while (next == tx_tail) {
+    while ( next == tx_tail )
+    {
         // Ring full -- wait for the ISR to drain a slot rather than
         // drop the byte (a longer message than the ring can hold at
         // once must still arrive intact). TXEIE has to be enabled for
@@ -83,9 +84,10 @@ void usart3_put(char c)
     *USART3_CR1 |= TXEIE_BIT;
 }
 
-void usart3_put_line(const char *s)
+void usart3_put_line(const char* s)
 {
-    while (*s) {
+    while ( *s )
+    {
         usart3_put(*s);
         s++;
     }
@@ -93,9 +95,10 @@ void usart3_put_line(const char *s)
     usart3_put('\n');
 }
 
-int usart3_try_get(char *out)
+int usart3_try_get(char* out)
 {
-    if (rx_head == rx_tail) {
+    if ( rx_head == rx_tail )
+    {
         return 0;
     }
     *out = rx_buf[rx_tail];
@@ -105,20 +108,26 @@ int usart3_try_get(char *out)
 
 void USART3_IRQHandler(void)
 {
-    if (*USART3_ISR & RXNE_BIT) {
+    if ( *USART3_ISR & RXNE_BIT )
+    {
         char c = (char)(*USART3_RDR & 0xFF); // reading RDR self-clears RXNE
         uint8_t next = (uint8_t)((rx_head + 1) % RX_RING_SIZE);
-        if (next != rx_tail) {
+        if ( next != rx_tail )
+        {
             rx_buf[rx_head] = c;
             rx_head = next;
         } // else: ring full, drop the byte
     }
 
-    if (*USART3_ISR & TXE_BIT) {
-        if (tx_head != tx_tail) {
+    if ( *USART3_ISR & TXE_BIT )
+    {
+        if ( tx_head != tx_tail )
+        {
             *USART3_TDR = (uint32_t)(uint8_t)tx_buf[tx_tail];
             tx_tail = (uint8_t)((tx_tail + 1) % TX_RING_SIZE);
-        } else {
+        }
+        else
+        {
             *USART3_CR1 &= ~TXEIE_BIT;
         }
     }

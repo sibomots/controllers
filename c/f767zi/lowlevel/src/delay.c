@@ -13,24 +13,27 @@
 
 void delay(volatile uint32_t count)
 {
-   while(count--) {
-	   asm("nop");
-   }
+    while ( count-- )
+    {
+        asm("nop");
+    }
 }
 
 void delay_us(volatile uint32_t us)
 {
-   us = us + (us << 2);
-   while (us--)
-   {
-	   asm("nop");
-   }
+    us = us + (us << 2);
+    while ( us-- )
+    {
+        asm("nop");
+    }
 }
 
 void delay_ms(volatile uint32_t ms)
 {
-	ms = (ms << 12) + (ms << 11) + (ms << 10) + (ms << 8) + (ms << 7) + (ms << 6) + (ms << 5) + (ms << 3);
-	while(ms--) {
-		asm("nop");
-	}
+    ms = (ms << 12) + (ms << 11) + (ms << 10) + (ms << 8) + (ms << 7) +
+         (ms << 6) + (ms << 5) + (ms << 3);
+    while ( ms-- )
+    {
+        asm("nop");
+    }
 }

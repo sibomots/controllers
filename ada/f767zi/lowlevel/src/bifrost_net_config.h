@@ -8,7 +8,8 @@
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted under the terms of the BSD 3-Clause license.
  * See the LICENSE file for the full text.
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* GENERATED FILE -- do not hand-edit. Source of truth: ../../net.conf,
  * via ../../gen_net_config.sh. Regenerated on every build. */
@@ -36,4 +37,4 @@
 
 #define BIFROST_NET_DEST_PORT 6000U
 
-#endif /* BIFROST_NET_CONFIG_H */
+#endif // BIFROST_NET_CONFIG_H

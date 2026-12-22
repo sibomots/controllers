@@ -8,7 +8,8 @@
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted under the terms of the BSD 3-Clause license.
  * See the LICENSE file for the full text.
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Hand-written (NOT vendored) thin wrapper over lwIP's Raw UDP API,
  * called from Ada -- see
@@ -22,12 +23,12 @@
  * udp_send() on every call after that.
  */
 
-#include "lwip/udp.h"
-#include "lwip/ip4_addr.h"
 #include "bifrost_net_config.h"
+#include "lwip/ip4_addr.h"
+#include "lwip/udp.h"
 #include <string.h>
 
-static struct udp_pcb *s_pcb;
+static struct udp_pcb* s_pcb;
 static uint32_t s_sent_ok;
 static uint32_t s_sent_fail;
 
@@ -35,19 +36,19 @@ static void ensure_pcb(void)
 {
     ip4_addr_t dest;
 
-    if (s_pcb != NULL)
+    if ( s_pcb != NULL )
     {
         return;
     }
 
     s_pcb = udp_new();
-    if (s_pcb == NULL)
+    if ( s_pcb == NULL )
     {
         return; /* PCB pool exhausted -- nothing to send into; next
-                  * call retries (s_pcb stays NULL until it succeeds). */
+                 * call retries (s_pcb stays NULL until it succeeds). */
     }
 
-    if (udp_bind(s_pcb, IP_ADDR_ANY, BIFROST_NET_OUR_PORT) != ERR_OK)
+    if ( udp_bind(s_pcb, IP_ADDR_ANY, BIFROST_NET_OUR_PORT) != ERR_OK )
     {
         udp_remove(s_pcb);
         s_pcb = NULL;
@@ -63,27 +64,27 @@ static void ensure_pcb(void)
  * the already-serialized Slate_Of_State bytes -- this function knows
  * nothing about telemetry content, only how to get a byte buffer out
  * the configured unicast destination. */
-void bifrost_udp_publish(const uint8_t *data, uint16_t length)
+void bifrost_udp_publish(const uint8_t* data, uint16_t length)
 {
-    struct pbuf *p;
+    struct pbuf* p;
 
     ensure_pcb();
-    if (s_pcb == NULL)
+    if ( s_pcb == NULL )
     {
         s_sent_fail++;
         return;
     }
 
     p = pbuf_alloc(PBUF_TRANSPORT, length, PBUF_RAM);
-    if (p == NULL)
+    if ( p == NULL )
     {
         s_sent_fail++;
         return; /* out of pbufs this tick -- drop, same as any other
-                  * best-effort UDP sender; next tick tries again. */
+                 * best-effort UDP sender; next tick tries again. */
     }
 
     memcpy(p->payload, data, length);
-    if (udp_send(s_pcb, p) == ERR_OK)
+    if ( udp_send(s_pcb, p) == ERR_OK )
     {
         s_sent_ok++;
     }
@@ -98,12 +99,6 @@ void bifrost_udp_publish(const uint8_t *data, uint16_t length)
 }
 
 /* TinyMon "net" command diagnostics. */
-uint32_t bifrost_udp_sent_ok(void)
-{
-    return s_sent_ok;
-}
+uint32_t bifrost_udp_sent_ok(void) { return s_sent_ok; }
 
-uint32_t bifrost_udp_sent_fail(void)
-{
-    return s_sent_fail;
-}
+uint32_t bifrost_udp_sent_fail(void) { return s_sent_fail; }

@@ -25,38 +25,37 @@ void lcd_gpio_init(void)
     uint32_t moder = *GPIOB_MODER;
 
     // Clear existing mode bits
-    moder &= ~((3U << (LCD_DB4 * 2U)) | (3U << (LCD_DB5 * 2U)) | (3U << (LCD_DB6 * 2U)) | (3U << (LCD_DB7 * 2U)) |
-               (3U << (LCD_E * 2U)) | (3U << (LCD_RDWR * 2U)) | (3U << (LCD_DI * 2U)));
+    moder &= ~((3U << (LCD_DB4 * 2U)) | (3U << (LCD_DB5 * 2U)) |
+               (3U << (LCD_DB6 * 2U)) | (3U << (LCD_DB7 * 2U)) |
+               (3U << (LCD_E * 2U)) | (3U << (LCD_RDWR * 2U)) |
+               (3U << (LCD_DI * 2U)));
 
     // Set to output mode (01)
-    moder |= ((1U << (LCD_DB4 * 2U)) | (1U << (LCD_DB5 * 2U)) | (1U << (LCD_DB6 * 2U)) | (1U << (LCD_DB7 * 2U)) |
-              (1U << (LCD_E * 2U)) | (1U << (LCD_RDWR * 2U)) | (1U << (LCD_DI * 2U)));
+    moder |= ((1U << (LCD_DB4 * 2U)) | (1U << (LCD_DB5 * 2U)) |
+              (1U << (LCD_DB6 * 2U)) | (1U << (LCD_DB7 * 2U)) |
+              (1U << (LCD_E * 2U)) | (1U << (LCD_RDWR * 2U)) |
+              (1U << (LCD_DI * 2U)));
 
     *GPIOB_MODER = moder;
 
     // Default levels: E=0, RW=0, DI=0, data lines low
-    *GPIOB_ODR &= ~((1U << LCD_E) | (1U << LCD_RDWR) | (1U << LCD_DI) | (1U << LCD_DB4) | (1U << LCD_DB5) |
-                    (1U << LCD_DB6) | (1U << LCD_DB7));
+    *GPIOB_ODR &=
+        ~((1U << LCD_E) | (1U << LCD_RDWR) | (1U << LCD_DI) | (1U << LCD_DB4) |
+          (1U << LCD_DB5) | (1U << LCD_DB6) | (1U << LCD_DB7));
 }
 
 // --- Low-level bit helpers ---
 
-void lcd_set_bit(uint32_t bit)
-{
-    *GPIOB_ODR |= (1U << bit);
-}
+void lcd_set_bit(uint32_t bit) { *GPIOB_ODR |= (1U << bit); }
 
-void lcd_clear_bit(uint32_t bit)
-{
-    *GPIOB_ODR &= ~(1U << bit);
-}
+void lcd_clear_bit(uint32_t bit) { *GPIOB_ODR &= ~(1U << bit); }
 
 // --- Write a 4-bit nibble on DB4..DB7 and strobe E ---
 
 void lcd_write_nibble(uint8_t nibble, uint8_t is_data)
 {
     // RS (DI) line: 1 = data, 0 = command
-    if (is_data)
+    if ( is_data )
     {
         lcd_set_bit(LCD_DI);
     }
@@ -70,15 +69,16 @@ void lcd_write_nibble(uint8_t nibble, uint8_t is_data)
 
     // Set data bits (DB4..DB7) according to nibble[3:0]
     // Clear current data bits first
-    *GPIOB_ODR &= ~((1U << LCD_DB4) | (1U << LCD_DB5) | (1U << LCD_DB6) | (1U << LCD_DB7));
+    *GPIOB_ODR &= ~((1U << LCD_DB4) | (1U << LCD_DB5) | (1U << LCD_DB6) |
+                    (1U << LCD_DB7));
 
-    if (nibble & 0x01)
+    if ( nibble & 0x01 )
         lcd_set_bit(LCD_DB4);
-    if (nibble & 0x02)
+    if ( nibble & 0x02 )
         lcd_set_bit(LCD_DB5);
-    if (nibble & 0x04)
+    if ( nibble & 0x04 )
         lcd_set_bit(LCD_DB6);
-    if (nibble & 0x08)
+    if ( nibble & 0x08 )
         lcd_set_bit(LCD_DB7);
 
     // Pulse E to latch nibble
@@ -102,7 +102,7 @@ void lcd_write_cmd(uint8_t cmd)
 {
     lcd_write_byte(cmd, 0);
     // Some commands need more time; be conservative /
-    if (cmd == 0x01 || cmd == 0x02)
+    if ( cmd == 0x01 || cmd == 0x02 )
     {
         // Clear display or return home
         delay_ms(2);

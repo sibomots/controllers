@@ -30,16 +30,14 @@ void RenderOutput(void)
     print_user_messages();
 }
 
-void WaitForCycle(void)
-{
-}
+void WaitForCycle(void) {}
 
 int main(void)
 {
     system_init();
     setup_console();
 
-    while (1)
+    while ( 1 )
     {
         GatherInputs();
         Calculate();

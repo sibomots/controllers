@@ -8,7 +8,8 @@
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted under the terms of the BSD 3-Clause license.
  * See the LICENSE file for the full text.
- * ============================================================================ */
+ * ============================================================================
+ */
 
 /* Hand-written (NOT vendored) lwIP network-interface glue for the
  * NUCLEO-F767ZI's on-board LAN8742A PHY, over RMII. Synthesized from
@@ -33,19 +34,19 @@
  * either reference's own main loop.
  */
 
-#include "stm32f7xx_hal.h"
-#include "lan8742.h"
 #include "bifrost_net_config.h"
+#include "lan8742.h"
+#include "stm32f7xx_hal.h"
 
 #include "lwip/init.h"
 #include "lwip/netif.h"
-#include "lwip/timeouts.h"
 #include "lwip/pbuf.h"
-#include "netif/ethernet.h"
+#include "lwip/timeouts.h"
 #include "netif/etharp.h"
+#include "netif/ethernet.h"
 
-#include <string.h>
 #include <stddef.h>
+#include <string.h>
 
 #define IFNAME0 'b'
 #define IFNAME1 'f'
@@ -92,7 +93,8 @@ typedef struct
 
 static Bifrost_Eth_Dma_Region_t eth_dma_region __attribute__((aligned(16384)));
 
-LWIP_MEMPOOL_DECLARE(RX_POOL, ETH_RX_BUFFER_CNT, sizeof(RxBuff_t), "Bifrost zero-copy RX pbuf pool");
+LWIP_MEMPOOL_DECLARE(RX_POOL, ETH_RX_BUFFER_CNT, sizeof(RxBuff_t),
+                     "Bifrost zero-copy RX pbuf pool");
 
 static uint8_t RxAllocStatus;
 
@@ -104,12 +106,15 @@ static lan8742_Object_t LAN8742;
 
 static int32_t ETH_PHY_IO_Init(void);
 static int32_t ETH_PHY_IO_DeInit(void);
-static int32_t ETH_PHY_IO_ReadReg(uint32_t DevAddr, uint32_t RegAddr, uint32_t *pRegVal);
-static int32_t ETH_PHY_IO_WriteReg(uint32_t DevAddr, uint32_t RegAddr, uint32_t RegVal);
+static int32_t ETH_PHY_IO_ReadReg(uint32_t DevAddr, uint32_t RegAddr,
+                                  uint32_t* pRegVal);
+static int32_t ETH_PHY_IO_WriteReg(uint32_t DevAddr, uint32_t RegAddr,
+                                   uint32_t RegVal);
 static int32_t ETH_PHY_IO_GetTick(void);
 
-static lan8742_IOCtx_t LAN8742_IOCtx = {
-    ETH_PHY_IO_Init, ETH_PHY_IO_DeInit, ETH_PHY_IO_WriteReg, ETH_PHY_IO_ReadReg, ETH_PHY_IO_GetTick};
+static lan8742_IOCtx_t LAN8742_IOCtx = {ETH_PHY_IO_Init, ETH_PHY_IO_DeInit,
+                                        ETH_PHY_IO_WriteReg, ETH_PHY_IO_ReadReg,
+                                        ETH_PHY_IO_GetTick};
 
 /* Exported from Ada -- see ../lowlevel/src/bifrost-net-eth.adb's own
  * comment on why this project's single time base lives there, not in
@@ -141,9 +146,10 @@ int rand(void)
 {
     static uint32_t state;
 
-    if (state == 0)
+    if ( state == 0 )
     {
-        state = HAL_GetTick() | 1U; /* never 0 -- a 0 seed sticks at 0 forever */
+        state =
+            HAL_GetTick() | 1U; /* never 0 -- a 0 seed sticks at 0 forever */
     }
     state ^= state << 13;
     state ^= state >> 17;
@@ -186,14 +192,14 @@ static void bifrost_eth_mpu_config(void)
 /*******************************************************************************
  *                       LL Driver Interface (lwIP --> ETH)
  *******************************************************************************/
-static void low_level_init(struct netif *netif)
+static void low_level_init(struct netif* netif)
 {
     uint32_t duplex, speed = 0;
     int32_t PHYLinkState;
     ETH_MACConfigTypeDef MACConf = {0};
-    static uint8_t macaddress[6] = {
-        BIFROST_NET_OUR_MAC0, BIFROST_NET_OUR_MAC1, BIFROST_NET_OUR_MAC2,
-        BIFROST_NET_OUR_MAC3, BIFROST_NET_OUR_MAC4, BIFROST_NET_OUR_MAC5};
+    static uint8_t macaddress[6] = {BIFROST_NET_OUR_MAC0, BIFROST_NET_OUR_MAC1,
+                                    BIFROST_NET_OUR_MAC2, BIFROST_NET_OUR_MAC3,
+                                    BIFROST_NET_OUR_MAC4, BIFROST_NET_OUR_MAC5};
 
     EthHandle.Instance = ETH;
     EthHandle.Init.MACAddr = macaddress;
@@ -225,7 +231,7 @@ static void low_level_init(struct netif *netif)
 
     LAN8742_RegisterBusIO(&LAN8742, &LAN8742_IOCtx);
 
-    if (LAN8742_Init(&LAN8742) != LAN8742_STATUS_OK)
+    if ( LAN8742_Init(&LAN8742) != LAN8742_STATUS_OK )
     {
         netif_set_link_down(netif);
         netif_set_down(netif);
@@ -234,7 +240,7 @@ static void low_level_init(struct netif *netif)
 
     PHYLinkState = LAN8742_GetLinkState(&LAN8742);
 
-    if (PHYLinkState <= LAN8742_STATUS_LINK_DOWN)
+    if ( PHYLinkState <= LAN8742_STATUS_LINK_DOWN )
     {
         /* No cable plugged in (or no link partner) -- not an error,
          * same as either reference example's own handling. Revisit
@@ -244,7 +250,7 @@ static void low_level_init(struct netif *netif)
         return;
     }
 
-    switch (PHYLinkState)
+    switch ( PHYLinkState )
     {
     case LAN8742_STATUS_100MBITS_FULLDUPLEX:
         duplex = ETH_FULLDUPLEX_MODE;
@@ -281,29 +287,29 @@ static void low_level_init(struct netif *netif)
     netif_set_link_up(netif);
 }
 
-static err_t low_level_output(struct netif *netif, struct pbuf *p)
+static err_t low_level_output(struct netif* netif, struct pbuf* p)
 {
     uint32_t i = 0;
-    struct pbuf *q;
+    struct pbuf* q;
     err_t errval = ERR_OK;
     ETH_BufferTypeDef Txbuffer[ETH_TX_DESC_CNT];
 
     (void)netif;
     memset(Txbuffer, 0, ETH_TX_DESC_CNT * sizeof(ETH_BufferTypeDef));
 
-    for (q = p; q != NULL; q = q->next)
+    for ( q = p; q != NULL; q = q->next )
     {
-        if (i >= ETH_TX_DESC_CNT)
+        if ( i >= ETH_TX_DESC_CNT )
         {
             return ERR_IF;
         }
         Txbuffer[i].buffer = q->payload;
         Txbuffer[i].len = q->len;
-        if (i > 0)
+        if ( i > 0 )
         {
             Txbuffer[i - 1].next = &Txbuffer[i];
         }
-        if (q->next == NULL)
+        if ( q->next == NULL )
         {
             Txbuffer[i].next = NULL;
         }
@@ -322,8 +328,9 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
          * written earliest (and so most likely already evicted)
          * consistently came through correct -- the classic signature
          * of a cache-vs-DMA coherency gap, not a software logic bug. */
-        SCB_CleanDCache_by_Addr((uint32_t *)((uint32_t)q->payload & ~0x1FUL),
-                                 (int32_t)(q->len + ((uint32_t)q->payload & 0x1FUL)));
+        SCB_CleanDCache_by_Addr(
+            (uint32_t*)((uint32_t)q->payload & ~0x1FUL),
+            (int32_t)(q->len + ((uint32_t)q->payload & 0x1FUL)));
         i++;
     }
 
@@ -336,7 +343,8 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
      * (and the TxPktSemaphore plumbing it needs) is the FreeRTOS
      * reference's own concurrency concern, not applicable under
      * NO_SYS. */
-    if (HAL_ETH_Transmit(&EthHandle, &TxConfig, ETH_DMA_TRANSMIT_TIMEOUT) != HAL_OK)
+    if ( HAL_ETH_Transmit(&EthHandle, &TxConfig, ETH_DMA_TRANSMIT_TIMEOUT) !=
+         HAL_OK )
     {
         errval = ERR_IF;
     }
@@ -344,36 +352,36 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
     return errval;
 }
 
-static struct pbuf *low_level_input(struct netif *netif)
+static struct pbuf* low_level_input(struct netif* netif)
 {
-    struct pbuf *p = NULL;
+    struct pbuf* p = NULL;
 
     (void)netif;
-    if (RxAllocStatus == RX_ALLOC_OK)
+    if ( RxAllocStatus == RX_ALLOC_OK )
     {
-        HAL_ETH_ReadData(&EthHandle, (void **)&p);
+        HAL_ETH_ReadData(&EthHandle, (void**)&p);
     }
     return p;
 }
 
-static void ethernetif_input(struct netif *netif)
+static void ethernetif_input(struct netif* netif)
 {
-    struct pbuf *p;
+    struct pbuf* p;
 
     do
     {
         p = low_level_input(netif);
-        if (p != NULL)
+        if ( p != NULL )
         {
-            if (netif->input(p, netif) != ERR_OK)
+            if ( netif->input(p, netif) != ERR_OK )
             {
                 pbuf_free(p);
             }
         }
-    } while (p != NULL);
+    } while ( p != NULL );
 }
 
-static err_t ethernetif_init(struct netif *netif)
+static err_t ethernetif_init(struct netif* netif)
 {
     LWIP_ASSERT("netif != NULL", (netif != NULL));
 
@@ -387,27 +395,24 @@ static err_t ethernetif_init(struct netif *netif)
     return ERR_OK;
 }
 
-void pbuf_free_custom(struct pbuf *p)
+void pbuf_free_custom(struct pbuf* p)
 {
-    struct pbuf_custom *custom_pbuf = (struct pbuf_custom *)p;
+    struct pbuf_custom* custom_pbuf = (struct pbuf_custom*)p;
 
     LWIP_MEMPOOL_FREE(RX_POOL, custom_pbuf);
-    if (RxAllocStatus == RX_ALLOC_ERROR)
+    if ( RxAllocStatus == RX_ALLOC_ERROR )
     {
         RxAllocStatus = RX_ALLOC_OK;
     }
 }
 
 /* lwIP's own NO_SYS=1 time source. */
-u32_t sys_now(void)
-{
-    return HAL_GetTick();
-}
+u32_t sys_now(void) { return HAL_GetTick(); }
 
 /*******************************************************************************
  *                       Ethernet MSP Routines
  *******************************************************************************/
-void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
+void HAL_ETH_MspInit(ETH_HandleTypeDef* heth)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
@@ -461,33 +466,35 @@ static int32_t ETH_PHY_IO_Init(void)
     return 0;
 }
 
-static int32_t ETH_PHY_IO_DeInit(void)
+static int32_t ETH_PHY_IO_DeInit(void) { return 0; }
+
+static int32_t ETH_PHY_IO_ReadReg(uint32_t DevAddr, uint32_t RegAddr,
+                                  uint32_t* pRegVal)
 {
-    return 0;
+    return (HAL_ETH_ReadPHYRegister(&EthHandle, DevAddr, RegAddr, pRegVal) ==
+            HAL_OK)
+               ? 0
+               : -1;
 }
 
-static int32_t ETH_PHY_IO_ReadReg(uint32_t DevAddr, uint32_t RegAddr, uint32_t *pRegVal)
+static int32_t ETH_PHY_IO_WriteReg(uint32_t DevAddr, uint32_t RegAddr,
+                                   uint32_t RegVal)
 {
-    return (HAL_ETH_ReadPHYRegister(&EthHandle, DevAddr, RegAddr, pRegVal) == HAL_OK) ? 0 : -1;
+    return (HAL_ETH_WritePHYRegister(&EthHandle, DevAddr, RegAddr, RegVal) ==
+            HAL_OK)
+               ? 0
+               : -1;
 }
 
-static int32_t ETH_PHY_IO_WriteReg(uint32_t DevAddr, uint32_t RegAddr, uint32_t RegVal)
-{
-    return (HAL_ETH_WritePHYRegister(&EthHandle, DevAddr, RegAddr, RegVal) == HAL_OK) ? 0 : -1;
-}
+static int32_t ETH_PHY_IO_GetTick(void) { return (int32_t)HAL_GetTick(); }
 
-static int32_t ETH_PHY_IO_GetTick(void)
+void HAL_ETH_RxAllocateCallback(uint8_t** buff)
 {
-    return (int32_t)HAL_GetTick();
-}
+    struct pbuf_custom* p = (struct pbuf_custom*)LWIP_MEMPOOL_ALLOC(RX_POOL);
 
-void HAL_ETH_RxAllocateCallback(uint8_t **buff)
-{
-    struct pbuf_custom *p = (struct pbuf_custom *)LWIP_MEMPOOL_ALLOC(RX_POOL);
-
-    if (p)
+    if ( p )
     {
-        *buff = (uint8_t *)p + offsetof(RxBuff_t, buff);
+        *buff = (uint8_t*)p + offsetof(RxBuff_t, buff);
         p->custom_free_function = pbuf_free_custom;
         pbuf_alloced_custom(PBUF_RAW, 0, PBUF_REF, p, *buff, ETH_RX_BUF_SIZE);
     }
@@ -498,18 +505,19 @@ void HAL_ETH_RxAllocateCallback(uint8_t **buff)
     }
 }
 
-void HAL_ETH_RxLinkCallback(void **pStart, void **pEnd, uint8_t *buff, uint16_t Length)
+void HAL_ETH_RxLinkCallback(void** pStart, void** pEnd, uint8_t* buff,
+                            uint16_t Length)
 {
-    struct pbuf **ppStart = (struct pbuf **)pStart;
-    struct pbuf **ppEnd = (struct pbuf **)pEnd;
-    struct pbuf *p;
+    struct pbuf** ppStart = (struct pbuf**)pStart;
+    struct pbuf** ppEnd = (struct pbuf**)pEnd;
+    struct pbuf* p;
 
-    p = (struct pbuf *)(buff - offsetof(RxBuff_t, buff));
+    p = (struct pbuf*)(buff - offsetof(RxBuff_t, buff));
     p->next = NULL;
     p->tot_len = 0;
     p->len = Length;
 
-    if (!*ppStart)
+    if ( !*ppStart )
     {
         *ppStart = p;
     }
@@ -519,16 +527,13 @@ void HAL_ETH_RxLinkCallback(void **pStart, void **pEnd, uint8_t *buff, uint16_t 
     }
     *ppEnd = p;
 
-    for (p = *ppStart; p != NULL; p = p->next)
+    for ( p = *ppStart; p != NULL; p = p->next )
     {
         p->tot_len += Length;
     }
 }
 
-void HAL_ETH_TxFreeCallback(uint32_t *buff)
-{
-    pbuf_free((struct pbuf *)buff);
-}
+void HAL_ETH_TxFreeCallback(uint32_t* buff) { pbuf_free((struct pbuf*)buff); }
 
 /*******************************************************************************
  *                       Ada entry points
@@ -548,11 +553,13 @@ void bifrost_ethernetif_init(void)
 
     lwip_init();
 
-    IP4_ADDR(&ipaddr, BIFROST_NET_OUR_IP0, BIFROST_NET_OUR_IP1, BIFROST_NET_OUR_IP2, BIFROST_NET_OUR_IP3);
+    IP4_ADDR(&ipaddr, BIFROST_NET_OUR_IP0, BIFROST_NET_OUR_IP1,
+             BIFROST_NET_OUR_IP2, BIFROST_NET_OUR_IP3);
     IP4_ADDR(&netmask, 255, 255, 255, 0);
     IP4_ADDR(&gw, 0, 0, 0, 0);
 
-    netif_add(&gnetif, &ipaddr, &netmask, &gw, NULL, &ethernetif_init, &ethernet_input);
+    netif_add(&gnetif, &ipaddr, &netmask, &gw, NULL, &ethernetif_init,
+              &ethernet_input);
     netif_set_default(&gnetif);
 }
 
@@ -575,7 +582,8 @@ static void bifrost_eth_link_poll(void)
     int32_t PHYLinkState = LAN8742_GetLinkState(&LAN8742);
     uint32_t speed = 0, duplex = 0;
 
-    if (netif_is_link_up(&gnetif) && (PHYLinkState <= LAN8742_STATUS_LINK_DOWN))
+    if ( netif_is_link_up(&gnetif) &&
+         (PHYLinkState <= LAN8742_STATUS_LINK_DOWN) )
     {
         HAL_ETH_Stop(&EthHandle);
         netif_set_down(&gnetif);
@@ -583,12 +591,13 @@ static void bifrost_eth_link_poll(void)
         return;
     }
 
-    if (netif_is_link_up(&gnetif) || (PHYLinkState <= LAN8742_STATUS_LINK_DOWN))
+    if ( netif_is_link_up(&gnetif) ||
+         (PHYLinkState <= LAN8742_STATUS_LINK_DOWN) )
     {
         return; /* already up, or still down -- nothing changed */
     }
 
-    switch (PHYLinkState)
+    switch ( PHYLinkState )
     {
     case LAN8742_STATUS_100MBITS_FULLDUPLEX:
         duplex = ETH_FULLDUPLEX_MODE;
@@ -607,7 +616,8 @@ static void bifrost_eth_link_poll(void)
         speed = ETH_SPEED_10M;
         break;
     default:
-        return; /* AUTONEGO_NOTDONE or a read/write error -- try again next tick */
+        return; /* AUTONEGO_NOTDONE or a read/write error -- try again next tick
+                 */
     }
 
     HAL_ETH_GetMACConfig(&EthHandle, &MACConf);
@@ -644,10 +654,7 @@ int32_t bifrost_eth_phy_link_state(void)
  * tracks it -- compare against bifrost_eth_phy_link_state() above to
  * tell a "PHY is fine, software hasn't noticed" bug apart from an
  * actual PHY/MDIO problem. */
-int bifrost_eth_netif_is_up(void)
-{
-    return netif_is_up(&gnetif) ? 1 : 0;
-}
+int bifrost_eth_netif_is_up(void) { return netif_is_up(&gnetif) ? 1 : 0; }
 
 int bifrost_eth_netif_is_link_up(void)
 {

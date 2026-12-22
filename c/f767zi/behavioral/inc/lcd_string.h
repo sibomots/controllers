@@ -9,11 +9,11 @@
 // modification, are permitted under the terms of the BSD 3-Clause license.
 // See the LICENSE file for the full text.
 // ============================================================================
-#ifndef __BIFROST_LCD_STRING_H__
-#define __BIFROST_LCD_STRING_H__
+#ifndef BIFROST_LCD_STRING_H
+#define BIFROST_LCD_STRING_H
 
-#include <stdint.h>
 #include "lcd_config.h"
+#include <stdint.h>
 
-void  update_lcd_disp_string(char* pdest, uint32_t* pcounter);
-#endif
+void update_lcd_disp_string(char* pdest, uint32_t* pcounter);
+#endif // BIFROST_LCD_STRING_H
